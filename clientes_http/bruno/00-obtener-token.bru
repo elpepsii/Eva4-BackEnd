@@ -1,0 +1,37 @@
+meta {
+  name: 0. Obtener token JWT (POST)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/token/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{usuario}}",
+    "password": "{{clave}}"
+  }
+}
+
+vars:post-response {
+  token: res.body.access
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("devuelve access y refresh", function () {
+    expect(res.getBody().access).to.be.a("string");
+    expect(res.getBody().refresh).to.be.a("string");
+  });
+}
+
+docs {
+  Autenticación JWT: envía usuario y clave de un usuario de Django (el de createsuperuser) y guarda el access en la variable token, que se usa como Authorization: Bearer. Usuario y clave se editan en collection.bru.
+}

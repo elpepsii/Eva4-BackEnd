@@ -1,0 +1,13 @@
+# Entorno virtual y caché de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Base de datos local (modo SQLite) y variables de entorno
+db.sqlite3
+.env
+
+# Editores
+.idea/
+.vscode/

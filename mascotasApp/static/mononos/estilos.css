@@ -1,0 +1,102 @@
+:root {
+    --fondo: #faf6ee;
+    --tinta: #24382c;
+    --verde: #246246;
+    --verde-oscuro: #194a34;
+    --borde: #e6e0d1;
+}
+
+body {
+    background: var(--fondo);
+    color: var(--tinta);
+    font-family: system-ui, sans-serif;
+}
+
+.cabecera {
+    background: #fffdf8;
+    border-bottom: 1px solid var(--borde);
+}
+
+.marca {
+    color: var(--verde-oscuro);
+    font-size: 1.15rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.marca:hover,
+.cabecera .nav-link:hover {
+    color: var(--verde);
+    text-decoration: underline;
+}
+
+.cabecera .nav-link {
+    color: var(--tinta);
+}
+
+h1 {
+    color: var(--verde-oscuro);
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
+
+.panel {
+    background: #fffdf8;
+    border: 1px solid var(--borde);
+    border-radius: 1.25rem;
+}
+
+.panel-texto {
+    max-width: 44rem;
+}
+
+.btn {
+    border-radius: .65rem;
+    font-weight: 600;
+    transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.btn-success {
+    --bs-btn-bg: var(--verde);
+    --bs-btn-border-color: var(--verde);
+    --bs-btn-hover-bg: var(--verde-oscuro);
+    --bs-btn-hover-border-color: var(--verde-oscuro);
+    --bs-btn-active-bg: var(--verde-oscuro);
+    --bs-btn-active-border-color: var(--verde-oscuro);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn:not(.disabled):not(:disabled):hover {
+        box-shadow: 0 .35rem .75rem #24382c24;
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn {
+        transition: none;
+    }
+}
+
+.ficha-mascota {
+    border: 1px solid var(--borde);
+    border-radius: 1rem;
+    box-shadow: 0 .25rem .75rem #24382c0d;
+    overflow: hidden;
+}
+
+.imagen-mascota {
+    aspect-ratio: 1;
+    background: #edece3;
+    display: block;
+    object-fit: cover;
+    width: 100%;
+}
+
+.ficha-mascota .card-title {
+    color: var(--verde-oscuro);
+}
+
+.btn-donar {
+    min-height: 2.6rem;
+}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Fundación Mononos{% endblock %}
+{% block contenido %}
+<section class="panel text-center px-4 py-5">
+    <h1 class="display-5 mb-3">Fundación Mononos</h1>
+    <p class="fs-5 text-secondary">Aportes para mascotas que necesitan atención veterinaria.</p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'mascotas' %}" class="btn btn-success">Ver mascotas</a>
+    {% else %}
+        <p>Inicia sesión o regístrate para conocer los casos y donar.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'login' %}" class="btn btn-success">Iniciar sesión</a>
+            <a href="{% url 'registro' %}" class="btn btn-outline-secondary">Registrarme</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

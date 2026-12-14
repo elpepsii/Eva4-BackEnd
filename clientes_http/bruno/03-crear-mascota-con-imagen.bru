@@ -1,0 +1,45 @@
+meta {
+  name: 3. Crear mascota con imagen (POST form-data)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/mascotas/
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:multipart-form {
+  nombre: Rocky
+  especie: perro
+  edad: 3
+  descripcion: Rocky necesita una cirugía de cadera.
+  metaDonacion: 150000
+  activo: true
+  imagen: @file(imagen_prueba_1.jpg)
+}
+
+vars:post-response {
+  mascotaId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}
+
+tests {
+  test("trae id y URL de imagen", function () {
+    const mascota = res.getBody();
+    expect(mascota.id).to.be.a("number");
+    expect(mascota.imagen).to.be.a("string");
+  });
+}
+
+docs {
+  CREATE con imagen (multipart/form-data) y token. Guarda el id en la variable mascotaId.
+}

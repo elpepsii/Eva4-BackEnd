@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<h1>Iniciar sesión</h1>
+<p>Si te registraste como donante, usa tu correo como nombre de usuario.</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-success">Ingresar</button>
+    <a href="{% url 'registro' %}" class="btn btn-outline-secondary">Registrarme</a>
+</form>
+{% endblock %}

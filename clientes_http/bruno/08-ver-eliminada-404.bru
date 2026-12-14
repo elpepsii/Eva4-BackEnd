@@ -1,0 +1,25 @@
+meta {
+  name: 8. Ver mascota eliminada (error 404)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/mascotas/{{mascotaId}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+
+tests {
+  test("mensaje de no encontrada", function () {
+    expect(res.getBody()).to.have.property("detail");
+  });
+}
+
+docs {
+  Caso de error: la mascota ya no existe.
+}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block titulo %}Mascotas · Fundación Mononos{% endblock %}
+{% block contenido %}
+<div class="mb-4">
+    <h1 class="mb-2">Mascotas</h1>
+    <p class="text-secondary mb-0">Conoce sus casos y revisa cuánto se ha recaudado para cada tratamiento.</p>
+</div>
+
+{% if mascotas %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 g-xl-4">
+    {% for mascota in mascotas %}
+    <div class="col">
+        <article class="card ficha-mascota h-100">
+            {% if mascota.imagen %}
+                <img src="{{ mascota.imagen.url }}" class="imagen-mascota"
+                     alt="{{ mascota.nombre }}" loading="lazy">
+            {% else %}
+                <div class="imagen-mascota d-flex align-items-center justify-content-center text-secondary">
+                    Sin foto
+                </div>
+            {% endif %}
+
+            <div class="card-body d-flex flex-column">
+                <h2 class="card-title h5 fw-bold mb-1">{{ mascota.nombre }}</h2>
+                <p class="small text-secondary mb-2">
+                    {{ mascota.get_especie_display }} · {{ mascota.edad }} año{{ mascota.edad|pluralize }}
+                </p>
+                <p class="card-text small mb-3">{{ mascota.descripcion }}</p>
+                <div class="border-top pt-2 mt-auto">
+                    <p class="small mb-1">
+                        <strong>${{ mascota.montoRecaudado }}</strong> recaudados
+                        {% if mascota.metaDonacion %}
+                            <span class="d-block text-secondary">Meta ${{ mascota.metaDonacion }}</span>
+                        {% endif %}
+                    </p>
+                    {% if mascota.metaDonacion %}
+                        {% with porcentaje=mascota.porcentaje_recaudado %}
+                            <p class="small text-secondary mb-1">
+                                {% if porcentaje == 100 %}Meta alcanzada · {% endif %}{{ porcentaje }} %
+                            </p>
+                            <div class="progress mb-3" style="height: .5rem;" role="progressbar"
+                                 aria-label="Avance de recaudación de {{ mascota.nombre }}"
+                                 aria-valuenow="{{ porcentaje }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-success" style="width: {{ porcentaje }}%;"></div>
+                            </div>
+                        {% endwith %}
+                    {% else %}
+                        <p class="small text-secondary mb-3">Meta por definir</p>
+                    {% endif %}
+                    {% if mascota.activo %}
+                        {% if user.donante %}
+                            <a class="btn btn-success btn-donar w-100"
+                               href="{% url 'aportar' mascota.id %}"
+                               aria-label="Donar a {{ mascota.nombre }}">Donar</a>
+                        {% endif %}
+                    {% else %}
+                        <p class="small text-secondary mb-0">Recaudación cerrada</p>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+    <p class="alert alert-warning">Todavía no hay mascotas registradas.</p>
+{% endif %}
+{% endblock %}

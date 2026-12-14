@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Nosotros · Fundación Mononos{% endblock %}
+{% block contenido %}
+<section class="panel panel-texto mx-auto p-4 p-md-5">
+    <h1 class="mb-3">Nosotros</h1>
+    <p>Fundación Mononos reúne aportes para apoyar a mascotas que necesitan atención veterinaria. En cada ficha puedes conocer su caso, la meta de recaudación y cuánto se ha reunido.</p>
+    <p>Puedes elegir una o varias mascotas, indicar cuánto quieres aportar a cada una y revisar el total en el carrito. Una vez confirmado el pago simulado, encontrarás el detalle en «Mis donaciones».</p>
+    <a href="{% url 'mascotas' %}" class="btn btn-success mt-2">Ver mascotas</a>
+</section>
+{% endblock %}

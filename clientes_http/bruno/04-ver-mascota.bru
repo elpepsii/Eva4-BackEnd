@@ -1,0 +1,25 @@
+meta {
+  name: 4. Ver una mascota (GET por id)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/mascotas/{{mascotaId}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("es la mascota pedida", function () {
+    expect(res.getBody().id).to.equal(Number(bru.getVar("mascotaId")));
+  });
+}
+
+docs {
+  READ de una sola mascota (público) usando el id guardado en mascotaId.
+}

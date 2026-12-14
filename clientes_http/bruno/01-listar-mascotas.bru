@@ -1,0 +1,25 @@
+meta {
+  name: 1. Listar mascotas (GET público)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/mascotas/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("devuelve una lista", function () {
+    expect(res.getBody()).to.be.an("array");
+  });
+}
+
+docs {
+  READ de todas las mascotas. Es público: no necesita token. El campo imagen es una URL.
+}

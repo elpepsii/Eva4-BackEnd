@@ -1,0 +1,40 @@
+meta {
+  name: 6. Crear con datos inválidos (error 400)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/mascotas/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {
+    "nombre": "X",
+    "especie": "dragon",
+    "edad": -1,
+    "descripcion": "Dato inválido"
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("indica los campos con error", function () {
+    const errores = res.getBody();
+    expect(errores).to.have.property("especie");
+    expect(errores).to.have.property("edad");
+  });
+}
+
+docs {
+  Caso de error: especie inexistente y edad negativa.
+}

@@ -1,0 +1,448 @@
+{
+  "info": {
+    "name": "Fundación Mononos - API Mascotas",
+    "_postman_id": "5b1f0a52-3c1e-4d0a-9d52-0f0f4e6a7c11",
+    "description": "CRUD de la tabla Mascota (incluida la imagen) de la API REST de Fundación Mononos, con autenticación JWT.\n\nAntes de usarla: levantar el servidor con `python manage.py runserver` (http://127.0.0.1:8000) y cambiar usuario/clave en el Body de la petición 0. Ejecutar las peticiones en orden: la 0 guarda el token y la 3 guarda el id de la mascota creada.\n\nLas peticiones 3 y 5 suben archivos: tras importar, selecciona manualmente imagen_prueba_1.jpg e imagen_prueba_2.jpg en Body > form-data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "mascotaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Obtener token JWT (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200 OK', function () { pm.response.to.have.status(200); });",
+              "var data = pm.response.json();",
+              "pm.test('Devuelve access y refresh', function () {",
+              "    pm.expect(data.access).to.be.a('string');",
+              "    pm.expect(data.refresh).to.be.a('string');",
+              "});",
+              "pm.collectionVariables.set('token', data.access);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/token/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "token",
+            ""
+          ]
+        },
+        "description": "Autenticación JWT: envía username y password de un usuario de Django (el de createsuperuser). La respuesta trae access y refresh; el access se guarda en la variable token y se usa como 'Authorization: Bearer {{token}}'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"tu_password_aqui\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "1. Listar mascotas (GET público)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Devuelve una lista', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            ""
+          ]
+        },
+        "description": "READ público de todas las mascotas. No requiere token."
+      }
+    },
+    {
+      "name": "2. Crear sin token (error 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 401 Unauthorized', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            ""
+          ]
+        },
+        "description": "Caso de error de seguridad: intenta crear sin el header Authorization.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Intruso\",\n  \"especie\": \"gato\",\n  \"edad\": 2,\n  \"descripcion\": \"Petición sin token\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Crear mascota con imagen (POST form-data)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 201 Created', function () { pm.response.to.have.status(201); });",
+              "var mascota = pm.response.json();",
+              "pm.test('Trae id y URL de imagen', function () {",
+              "    pm.expect(mascota.id).to.be.a('number');",
+              "    pm.expect(mascota.imagen).to.be.a('string');",
+              "});",
+              "pm.collectionVariables.set('mascotaId', mascota.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            ""
+          ]
+        },
+        "description": "CREATE con imagen. Body > form-data. En el campo imagen (tipo File) elegir imagen_prueba_1.jpg. Guarda el id en mascotaId.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "nombre",
+              "value": "Rocky",
+              "type": "text"
+            },
+            {
+              "key": "especie",
+              "value": "perro",
+              "type": "text"
+            },
+            {
+              "key": "edad",
+              "value": "3",
+              "type": "text"
+            },
+            {
+              "key": "descripcion",
+              "value": "Rocky necesita una cirugía de cadera.",
+              "type": "text"
+            },
+            {
+              "key": "metaDonacion",
+              "value": "150000",
+              "type": "text"
+            },
+            {
+              "key": "activo",
+              "value": "true",
+              "type": "text"
+            },
+            {
+              "key": "imagen",
+              "type": "file",
+              "src": "imagen_prueba_1.jpg"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Ver una mascota (GET por id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Es la mascota pedida', function () {",
+              "    pm.expect(pm.response.json().id).to.equal(Number(pm.collectionVariables.get('mascotaId')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            "{{mascotaId}}",
+            ""
+          ]
+        },
+        "description": "READ de una sola mascota usando el id guardado en mascotaId."
+      }
+    },
+    {
+      "name": "5. Actualizar monto e imagen (PATCH form-data)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200 OK', function () { pm.response.to.have.status(200); });",
+              "var m = pm.response.json();",
+              "pm.test('Cambió la imagen', function () { pm.expect(m.imagen).to.include('imagen_prueba_2'); });",
+              "pm.test('Cambió el monto y se recalculó el porcentaje', function () {",
+              "    pm.expect(m.montoRecaudado).to.eql(75000);",
+              "    pm.expect(m.porcentaje_recaudado).to.eql(50);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            "{{mascotaId}}",
+            ""
+          ]
+        },
+        "description": "UPDATE parcial (PATCH): cambia solo el monto recaudado y la imagen. El archivo anterior se borra del disco. Body > form-data, campo imagen (File) = imagen_prueba_2.jpg.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "montoRecaudado",
+              "value": "75000",
+              "type": "text"
+            },
+            {
+              "key": "imagen",
+              "type": "file",
+              "src": "imagen_prueba_2.jpg"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Crear con datos inválidos (error 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('Indica los campos con error', function () {",
+              "    var errores = pm.response.json();",
+              "    pm.expect(errores).to.have.property('especie');",
+              "    pm.expect(errores).to.have.property('edad');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            ""
+          ]
+        },
+        "description": "Caso de error: especie inexistente y edad negativa. La API responde 400 con el detalle.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"X\",\n  \"especie\": \"dragon\",\n  \"edad\": -1,\n  \"descripcion\": \"Dato inválido\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Eliminar mascota (DELETE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 204 No Content', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            "{{mascotaId}}",
+            ""
+          ]
+        },
+        "description": "DELETE. Responde 204 sin contenido y borra también la imagen del disco."
+      }
+    },
+    {
+      "name": "8. Ver mascota eliminada (error 404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 404 Not Found', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mascotas",
+            "{{mascotaId}}",
+            ""
+          ]
+        },
+        "description": "Caso de error: la mascota ya no existe."
+      }
+    }
+  ]
+}

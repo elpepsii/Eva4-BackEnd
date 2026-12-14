@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Fundación Mononos - API Mascotas",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

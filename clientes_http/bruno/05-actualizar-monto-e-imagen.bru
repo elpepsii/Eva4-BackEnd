@@ -1,0 +1,37 @@
+meta {
+  name: 5. Actualizar monto e imagen (PATCH form-data)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/mascotas/{{mascotaId}}/
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:multipart-form {
+  montoRecaudado: 75000
+  imagen: @file(imagen_prueba_2.jpg)
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("cambió imagen y monto, y se recalculó el porcentaje", function () {
+    const mascota = res.getBody();
+    expect(mascota.imagen).to.include("imagen_prueba_2");
+    expect(mascota.montoRecaudado).to.equal(75000);
+    expect(mascota.porcentaje_recaudado).to.equal(50);
+  });
+}
+
+docs {
+  UPDATE parcial: PATCH cambia solo el monto y la imagen. El archivo anterior se borra del disco.
+}

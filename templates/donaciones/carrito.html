@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block titulo %}Carrito{% endblock %}
+{% block contenido %}
+<h1>Carrito de donaciones</h1>
+<table class="table">
+    <thead><tr><th>Mascota</th><th>Aporte</th><th>Acción</th></tr></thead>
+    <tbody>
+        {% for mascota, monto in lineas %}
+        <tr>
+            <td>{{ mascota.nombre }}{% if not mascota.activo %} (recaudación cerrada){% endif %}</td>
+            <td>${{ monto }}</td>
+            <td>
+                <form method="post" action="{% url 'quitar_aporte' mascota.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger">Quitar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        {% for id in faltantes %}
+        <tr><td>Mascota eliminada</td><td></td><td>
+            <form method="post" action="{% url 'quitar_aporte' id %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger">Quitar</button>
+            </form>
+        </td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if lineas %}
+<p>Total <strong>${{ total }}</strong></p>
+<form method="post">
+    {% csrf_token %}
+    {{ formulario.as_p }}
+    <button class="btn btn-success">Confirmar pago simulado</button>
+</form>
+{% elif not faltantes %}
+<p>Tu carrito está vacío.</p>
+{% endif %}
+<a class="btn btn-outline-secondary mt-3" href="{% url 'mascotas' %}">Ver mascotas</a>
+{% endblock %}

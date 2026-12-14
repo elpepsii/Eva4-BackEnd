@@ -1,0 +1,34 @@
+meta {
+  name: 2. Crear sin token (error 401)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/mascotas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Sin token",
+    "especie": "perro",
+    "edad": 1,
+    "descripcion": "No debería crearse"
+  }
+}
+
+assert {
+  res.status: eq 401
+}
+
+tests {
+  test("pide credenciales", function () {
+    expect(res.getBody()).to.have.property("detail");
+  });
+}
+
+docs {
+  Caso de error: escribir datos sin enviar el token responde 401.
+}

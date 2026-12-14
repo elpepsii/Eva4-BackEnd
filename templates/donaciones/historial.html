@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titulo %}Historial de donaciones{% endblock %}
+{% block contenido %}
+<h1>Historial de donaciones</h1>
+<table class="table">
+    <thead><tr><th>Fecha</th><th>Método</th><th>Aportes</th><th>Total</th></tr></thead>
+    <tbody>
+        {% for pago, total in filas %}
+        <tr>
+            <td>{{ pago.fecha|date:"d/m/Y H:i" }}</td>
+            <td>{{ pago.get_metodo_pago_display }}</td>
+            <td>
+                <ul class="mb-0">
+                    {% for detalle in pago.detalles.all %}
+                    <li>{{ detalle.mascota.nombre }} · ${{ detalle.monto }}</li>
+                    {% endfor %}
+                </ul>
+            </td>
+            <td>${{ total }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">Todavía no tienes donaciones.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

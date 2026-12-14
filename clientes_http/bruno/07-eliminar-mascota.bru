@@ -1,0 +1,29 @@
+meta {
+  name: 7. Eliminar mascota (DELETE)
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/mascotas/{{mascotaId}}/
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+tests {
+  test("no devuelve contenido", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
+
+docs {
+  DELETE. Responde 204 y borra también la imagen del disco.
+}
